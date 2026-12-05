@@ -93,6 +93,7 @@ func TestBuildPathTemplateData(t *testing.T) {
 		1973,
 		"The Dark Side of the Moon",
 		1,
+		1,
 		5,
 		"Money",
 	)
@@ -115,6 +116,63 @@ func TestBuildPathTemplateData(t *testing.T) {
 	if data.Title != "Money" {
 		t.Errorf("Title = %v, want Money", data.Title)
 	}
+	if data.TotalDiscs != 1 {
+		t.Errorf("TotalDiscs = %v, want 1", data.TotalDiscs)
+	}
+}
+
+func TestBuildPathTemplateData_TotalDiscs(t *testing.T) {
+	tests := []struct {
+		name       string
+		discNum    int
+		totalDiscs int
+		want       int
+	}{
+		{name: "single disc", discNum: 1, totalDiscs: 1, want: 1},
+		{name: "multi disc", discNum: 1, totalDiscs: 2, want: 2},
+		{name: "unknown total on disc 1", discNum: 1, totalDiscs: 0, want: 1},
+		{name: "unknown total on disc 2", discNum: 2, totalDiscs: 0, want: 2},
+		{name: "total lower than disc number", discNum: 3, totalDiscs: 1, want: 3},
+		{name: "everything unknown", discNum: 0, totalDiscs: 0, want: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := BuildPathTemplateData("Artist", 2020, "Album", tt.discNum, tt.totalDiscs, 1, "Song")
+			if data.TotalDiscs != tt.want {
+				t.Errorf("TotalDiscs = %v, want %v", data.TotalDiscs, tt.want)
+			}
+		})
+	}
+}
+
+func TestBuildPath_DiscOnlyForMultiDisc(t *testing.T) {
+	const tmpl = "{{.AlbumArtist}}/{{.Album}}/{{if gt .TotalDiscs 1}}{{.Disc}}-{{end}}{{.Track}} - {{.Title}}"
+
+	tests := []struct {
+		name       string
+		want       string
+		discNum    int
+		totalDiscs int
+	}{
+		{name: "single disc omits disc", discNum: 1, totalDiscs: 1, want: "Artist/Album/03 - Song"},
+		{name: "multi disc keeps disc", discNum: 1, totalDiscs: 2, want: "Artist/Album/01-03 - Song"},
+		{name: "second disc keeps disc", discNum: 2, totalDiscs: 2, want: "Artist/Album/02-03 - Song"},
+		{name: "second disc with unknown total keeps disc", discNum: 2, totalDiscs: 0, want: "Artist/Album/02-03 - Song"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := BuildPathTemplateData("Artist", 2020, "Album", tt.discNum, tt.totalDiscs, 3, "Song")
+			got, err := BuildPath(tmpl, data)
+			if err != nil {
+				t.Fatalf("BuildPath() error = %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("BuildPath() = %v, want %v", got, tt.want)
+			}
+		})
+	}
 }
 
 func TestBuildPathTemplateData_Sanitization(t *testing.T) {
@@ -122,6 +180,7 @@ func TestBuildPathTemplateData_Sanitization(t *testing.T) {
 		"AC/DC",
 		1980,
 		"Back In Black<>:\"/\\|?*",
+		1,
 		1,
 		1,
 		"Hells Bells.. ",

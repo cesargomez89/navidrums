@@ -193,6 +193,7 @@ func (w *Worker) recoverInterruptedTracks() {
 			t.Year,
 			t.Album,
 			t.DiscNumber,
+			t.TotalDiscs,
 			t.TrackNumber,
 			t.Title,
 		)

@@ -17,6 +17,10 @@ type PathTemplateData struct {
 	Track        string
 	Title        string
 	OriginalYear int
+	// TotalDiscs is the number of discs in the release (at least the disc number,
+	// 0 if both are unknown). Lets templates skip the disc number on single-disc
+	// releases, e.g. {{if gt .TotalDiscs 1}}{{.Disc}}-{{end}}.
+	TotalDiscs int
 }
 
 // BuildPath executes the template and returns the full path (without extension)
@@ -35,7 +39,9 @@ func BuildPath(templateStr string, data *PathTemplateData) (string, error) {
 }
 
 // BuildPathTemplateData creates PathTemplateData from track metadata
-func BuildPathTemplateData(albumArtist string, year int, album string, discNum, trackNum int, title string) *PathTemplateData {
+func BuildPathTemplateData(
+	albumArtist string, year int, album string, discNum, totalDiscs, trackNum int, title string,
+) *PathTemplateData {
 	// Sanitize all string values
 	sanitizedAlbumArtist := Sanitize(albumArtist)
 	sanitizedAlbum := Sanitize(album)
@@ -45,6 +51,13 @@ func BuildPathTemplateData(albumArtist string, year int, album string, discNum, 
 	discStr := fmt.Sprintf("%02d", discNum)
 	trackStr := fmt.Sprintf("%02d", trackNum)
 
+	// A disc number above the known total means the total is missing or stale;
+	// never report fewer discs than the disc we're on, so a template that hides
+	// the disc number for single-disc releases can't make disc 2 collide with disc 1.
+	if totalDiscs < discNum {
+		totalDiscs = discNum
+	}
+
 	return &PathTemplateData{
 		AlbumArtist:  sanitizedAlbumArtist,
 		OriginalYear: year,
@@ -52,6 +65,7 @@ func BuildPathTemplateData(albumArtist string, year int, album string, discNum, 
 		Disc:         discStr,
 		Track:        trackStr,
 		Title:        sanitizedTitle,
+		TotalDiscs:   totalDiscs,
 	}
 }
 

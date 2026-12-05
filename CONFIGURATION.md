@@ -43,6 +43,7 @@ The `SUBDIR_TEMPLATE` uses Go's `text/template` syntax with these available vari
 | `{{.OriginalYear}}` | Release year (integer) | `1973` |
 | `{{.Album}}` | Album name | `The Dark Side of the Moon` |
 | `{{.Disc}}` | Disc number, zero-padded (01, 02, etc.) | `01` |
+| `{{.TotalDiscs}}` | Number of discs in the release (integer, never lower than the disc number) | `2` |
 | `{{.Track}}` | Track number, zero-padded (01, 02, etc.) | `01` |
 | `{{.Title}}` | Track title | `Speak to Me` |
 
@@ -51,6 +52,12 @@ The file extension (`.flac`, `.mp3`, or `.mp4`) is appended automatically.
 ### Example
 
 `{{.AlbumArtist}}/{{.OriginalYear}} - {{.Album}}/{{.Disc}}-{{.Track}} {{.Title}}` → `Pink Floyd/1973 - The Dark Side/01-01 Speak to Me.flac`
+
+Disc number only on multi-disc releases:
+
+`{{.AlbumArtist}}/{{.OriginalYear}} - {{.Album}}/{{if gt .TotalDiscs 1}}{{.Disc}}-{{end}}{{.Track}} {{.Title}}` → `Pink Floyd/1973 - The Dark Side/01 Speak to Me.flac`, but `.../01-01 ...` and `.../02-01 ...` on a 2-disc album
+
+If the provider doesn't report the disc count, `{{.TotalDiscs}}` falls back to the track's disc number, so tracks from disc 2 and later still get the prefix and can't overwrite disc 1.
 
 **Note:** Invalid filesystem characters (`<>:"/\|?*`) are automatically sanitized from paths.
 
