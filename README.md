@@ -149,6 +149,7 @@ The `SUBDIR_TEMPLATE` uses Go's `text/template` syntax. Available variables:
 - `{{.OriginalYear}}` - Release year (integer)
 - `{{.Album}}` - Album name
 - `{{.Disc}}` - Disc number, zero-padded (01, 02, etc.)
+- `{{.TotalDiscs}}` - Number of discs in the release (integer)
 - `{{.Track}}` - Track number, zero-padded (01, 02, etc.)
 - `{{.Title}}` - Track title
 
@@ -157,6 +158,11 @@ The file extension (`.flac`, `.mp3`, or `.mp4`) is appended automatically.
 **Example:** The default template produces paths like:
 ```
 ~/Downloads/navidrums/Pink Floyd/1973 - The Dark Side of the Moon/01-01 Speak to Me.flac
+```
+
+To show the disc number only on multi-disc releases, wrap it in a condition:
+```
+{{.AlbumArtist}}/{{.OriginalYear}} - {{.Album}}/{{if gt .TotalDiscs 1}}{{.Disc}}-{{end}}{{.Track}} {{.Title}}
 ```
 
 **Note:** Invalid filesystem characters (`<>:"/\|?*`) are automatically sanitized from paths.

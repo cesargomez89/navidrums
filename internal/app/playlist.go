@@ -140,6 +140,7 @@ func (pg *playlistGenerator) writePlaylist(filename string, title string, tracks
 					dbTrack.Year,
 					dbTrack.Album,
 					dbTrack.DiscNumber,
+					dbTrack.TotalDiscs,
 					dbTrack.TrackNumber,
 					dbTrack.Title,
 				)
@@ -153,6 +154,7 @@ func (pg *playlistGenerator) writePlaylist(filename string, title string, tracks
 					t.Year,
 					t.Album,
 					t.DiscNumber,
+					t.TotalDiscs,
 					t.TrackNumber,
 					t.Title,
 				)

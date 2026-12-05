@@ -121,6 +121,7 @@ func (h *TrackJobHandler) prepareTrackDownload(ctx context.Context, job *domain.
 		track.Year,
 		track.Album,
 		track.DiscNumber,
+		track.TotalDiscs,
 		track.TrackNumber,
 		track.Title,
 	)
@@ -841,6 +842,7 @@ func (h *SyncJobHandler) maybeMoveTrackFile(track *domain.Track, oldFilePath str
 		track.Year,
 		track.Album,
 		track.DiscNumber,
+		track.TotalDiscs,
 		track.TrackNumber,
 		track.Title,
 	)

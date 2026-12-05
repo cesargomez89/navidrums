@@ -59,9 +59,10 @@ func (s *albumArtService) DownloadAndSaveAlbumArt(album *domain.Album, imageURL 
 		artist,
 		year,
 		album.Title,
-		1,       // Default to disc 1
-		1,       // Default to track 1 (for folder creation purposes)
-		"cover", // Placeholder title (won't be used since we just want the folder)
+		1,                // Default to disc 1
+		album.TotalDiscs, // Disc count, so templates using .TotalDiscs resolve the same folder
+		1,                // Default to track 1 (for folder creation purposes)
+		"cover",          // Placeholder title (won't be used since we just want the folder)
 	)
 
 	// Get the full path and extract just the directory portion
